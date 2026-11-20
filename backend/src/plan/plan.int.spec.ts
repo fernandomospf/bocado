@@ -123,6 +123,17 @@ describeDb('Planejamento de refeições (banco real)', () => {
     expect(r.entry.loggedMealId).not.toBeNull();
   });
 
+  it('"Ajustar": liga o item a uma refeição própria (nunca de outra pessoa)', async () => {
+    const a = await makeUser(prisma);
+    const b = await makeUser(prisma);
+    const e = await add(a.id, today);
+    const mine = await meals.create(a.id, { date: today, type: 'LUNCH', items: [arroz] } as any);
+    const theirs = await meals.create(b.id, { date: today, type: 'LUNCH', items: [arroz] } as any);
+    await expect(plan.link(a.id, e.id, theirs.id)).rejects.toBeInstanceOf(NotFoundException);
+    expect(await plan.link(a.id, e.id, mine.id)).toMatchObject({ status: 'LOGGED', loggedMealId: mine.id });
+    await expect(plan.link(a.id, e.id, mine.id)).rejects.toBeInstanceOf(ConflictException);
+  });
+
   it('apagar devolve o snapshot e restaurar recria (uma vez só); limpar o dia também', async () => {
     const a = await makeUser(prisma);
     const e = await add(a.id, D(2));

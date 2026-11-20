@@ -137,6 +137,8 @@ export function AddMealView() {
     if (fatTable && current) setItems((prev) => applyFatChoice(prev, current.choice, fatTable));
   }, [fatTable]);
 
+  const planIdRef = useRef<string | null>(null);
+
   useEffect(() => () => {
     if (photo) URL.revokeObjectURL(photo.url);
   }, [photo]);
@@ -148,7 +150,9 @@ export function AddMealView() {
     sessionStorage.removeItem(PREFILL_KEY);
     if (!raw) return;
     try {
-      const draft = JSON.parse(raw) as { items?: Parameters<typeof draftFromValues>[0][] };
+      const draft = JSON.parse(raw) as { items?: Parameters<typeof draftFromValues>[0][]; planId?: string };
+      // "Ajustar" um item do plano: ao salvar, o item do plano passa a registrado
+      if (typeof draft.planId === 'string') planIdRef.current = draft.planId;
       if (Array.isArray(draft.items) && draft.items.length) {
         setItems(draft.items.map(draftFromValues));
         setSource('MANUAL');
@@ -332,6 +336,10 @@ export function AddMealView() {
           method: 'POST',
           json: { date, type, source, items: valid.map(toMealPayload) },
         });
+        if (planIdRef.current) {
+          await api(`/plan/${planIdRef.current}/link`, { method: 'POST', json: { mealId: meal.id } }).catch(() => undefined);
+          void mutate((key) => typeof key === 'string' && (key.startsWith('/plan') || key.startsWith('/home')));
+        }
         // Atalho do prato por quilo: a favorita nasce da refeição salva (se falhar, a refeição já está salva)
         if (favName?.trim()) {
           await api('/favorites', { method: 'POST', json: { fromMealId: meal.id, name: favName.trim() } }).catch(() => undefined);

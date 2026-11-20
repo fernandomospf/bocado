@@ -7,7 +7,7 @@ import { useDisplayPrefs } from '@/lib/display-prefs';
 import { fmtInt } from '@/lib/format';
 import { matchesName } from '@/lib/recipe';
 import type { RecipeSummary } from '@/lib/types';
-import { BasketIcon, ChevronRight, PlusIcon } from './Icons';
+import { BasketIcon, CalendarIcon, ChevronRight, PlusIcon } from './Icons';
 import { ShoppingListSheet } from './ShoppingListSheet';
 
 /** Aba Receitas: lista (as mais usadas primeiro), busca por nome e criação. */
@@ -43,6 +43,11 @@ export function RecipesListView() {
           Lista de compras
         </button>
       )}
+
+      <Link href="/plan" className="btn btn-glass btn-block">
+        <CalendarIcon width={20} height={20} />
+        Planejar refeições
+      </Link>
 
       {data && data.length > 1 && (
         <div className="segmented" role="group" aria-label="Ordenar receitas">

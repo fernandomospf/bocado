@@ -13,6 +13,8 @@ export interface GaugeArc {
   to: string;
   /** "12 g além da meta": vira o marcador discreto no fim do arco. */
   overLabel?: string;
+  /** Valor projetado ("se seguir o plano"): desenhado tracejado além do valor atual. Não entra em nenhum texto do arco. */
+  ghost?: number;
 }
 
 export interface GaugeView {

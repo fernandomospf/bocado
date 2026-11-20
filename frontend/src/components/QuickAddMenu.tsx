@@ -10,7 +10,7 @@ import { useWorkoutActions } from '@/lib/useWorkouts';
 import { workoutSummary } from '@/lib/workouts';
 import { useHasActiveSupplements } from '@/lib/useSupplements';
 import { useSpeechSupported } from '@/lib/speech';
-import { CapsuleIcon, DropIcon, DumbbellIcon, HourglassIcon, MicIcon, PlusIcon, PotIcon, RepeatIcon, ScaleIcon } from './Icons';
+import { CalendarIcon, CapsuleIcon, DropIcon, DumbbellIcon, HourglassIcon, MicIcon, PlusIcon, PotIcon, RepeatIcon, ScaleIcon } from './Icons';
 import { useQuickSheets } from './QuickSheets';
 
 /**
@@ -124,6 +124,16 @@ export function QuickAddMenu() {
               </span>
             </Link>
           )}
+
+          <Link href="/plan" role="menuitem" className="quick-item" onClick={() => choose()}>
+            <span className="quick-icon">
+              <CalendarIcon width={22} height={22} />
+            </span>
+            <span className="quick-text">
+              <strong>Planejar</strong>
+              <span className="caption">Organizar o dia ou a semana</span>
+            </span>
+          </Link>
 
           <button type="button" role="menuitem" className="quick-item" onClick={() => choose(() => openWorkout())}>
             <span className="quick-icon">

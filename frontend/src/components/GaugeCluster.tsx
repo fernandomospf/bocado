@@ -5,6 +5,7 @@ import { fmtInt } from '@/lib/format';
 import { ringsFromKey } from '@/lib/gauge';
 import { macroView, waterView } from '@/lib/gaugeModel';
 import { useProfile, useWaterDay } from '@/lib/hooks';
+import { addMacros } from '@/lib/plan';
 import { STATUS_LABEL, waterStatus } from '@/lib/water';
 import type { DayMovement, Macros, Meal } from '@/lib/types';
 import { DayCompositionSheet } from './DayCompositionSheet';
@@ -25,6 +26,8 @@ interface GaugeClusterProps {
   /** Movimento do dia mostrado (GET /days/:date). */
   movement?: DayMovement;
   isToday: boolean;
+  /** Planejado ainda não registrado hoje: vira um segmento tracejado no arco ("se seguir o plano"). */
+  pending?: Macros;
 }
 
 /** Legenda curta (a Energia já está no centro; sem calorias, a Proteína também). */
@@ -41,7 +44,7 @@ const STRIP = [
  * O tamanho vem do espaço do CARD (container query em globals.css, `.gauge-cluster`), não da tela. Medidores
  * desligados somem; macros fica sempre presente e no centro.
  */
-export function GaugeCluster({ date, targets, totals, meals, hideCalories, movement, isToday }: GaugeClusterProps) {
+export function GaugeCluster({ date, targets, totals, meals, hideCalories, movement, isToday, pending }: GaugeClusterProps) {
   const { data: profile } = useProfile();
   const { openWater, openMovement } = useQuickSheets();
   const [compositionOpen, setCompositionOpen] = useState(false);
@@ -70,6 +73,9 @@ export function GaugeCluster({ date, targets, totals, meals, hideCalories, movem
   const glp1 = profile?.glp1Mode === true;
   const floor = glp1 ? (profile?.proteinFloorG ?? targets.protein) : null;
   const macro = macroView({ arcs: ringSpecs(totals, targets, hideCalories), totals, targets, hideCalories, proteinFloor: floor });
+  // Projeção "se seguir o plano": só no arco externo (energia, ou proteína sem calorias); o texto fica na folha
+  const projected = pending ? addMacros(totals, pending) : null;
+  if (projected && macro.arcs[0]) macro.arcs[0] = { ...macro.arcs[0], ghost: projected[macro.arcs[0].key as 'kcal' | 'protein'] };
   const waterModel = profile?.waterEnabled && water.data ? waterView({ totalMl: water.data.totalMl, goalMl: water.data.goalMl }) : null;
   // A Energia só entra na linha com o modo GLP-1 (nele o centro é a proteína); sem calorias, a Proteína já está no centro
   // Modo GLP-1: "Hora de um copo d'água" ganha destaque (a regra de cálculo é a mesma da folha de água)
@@ -146,6 +152,7 @@ export function GaugeCluster({ date, targets, totals, meals, hideCalories, movem
           targets={targets}
           meals={meals}
           hideCalories={hideCalories}
+          pending={pending}
           onClose={() => setCompositionOpen(false)}
         />
       )}

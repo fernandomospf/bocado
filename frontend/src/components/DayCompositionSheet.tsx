@@ -1,6 +1,7 @@
 'use client';
 
 import { dayTitle } from '@/lib/date';
+import { followingPlanLine, hasPending, projectedTotals } from '@/lib/plan';
 import { fmtInt } from '@/lib/format';
 import { MEAL_LABEL, MEAL_ORDER } from '@/lib/labels';
 import type { Macros, Meal } from '@/lib/types';
@@ -20,6 +21,7 @@ export function DayCompositionSheet({
   targets,
   meals,
   hideCalories,
+  pending,
   onClose,
 }: {
   date: string;
@@ -27,6 +29,8 @@ export function DayCompositionSheet({
   targets: Macros;
   meals: Meal[];
   hideCalories: boolean;
+  /** Planejado ainda não registrado (só hoje). */
+  pending?: Macros;
   onClose: () => void;
 }) {
   const rows = ROWS.filter((r) => !(hideCalories && r.key === 'kcal'));
@@ -68,6 +72,10 @@ export function DayCompositionSheet({
             );
           })}
         </div>
+
+        {pending && hasPending(pending) && (
+          <p className="caption num">{followingPlanLine(projectedTotals(totals, pending), targets, hideCalories)}</p>
+        )}
 
         <div className="stack-sm">
           <h3 className="headline">Por refeição</h3>

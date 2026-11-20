@@ -153,3 +153,8 @@ export class RestorePlanDto {
   @IsOptional() @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => PlanSnapshotDto)
   snapshots?: PlanSnapshotDto[];
 }
+
+export class LinkPlanDto {
+  /** Refeição que a pessoa registrou pela Nova refeição ("Ajustar"). */
+  @IsUUID() mealId: string;
+}

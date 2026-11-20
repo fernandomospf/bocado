@@ -8,7 +8,9 @@ import { api } from '@/lib/api';
 import { addDays, dayTitle, isValidISO, todayISO } from '@/lib/date';
 import { fmtInt } from '@/lib/format';
 import { tap } from '@/lib/haptics';
-import { useDay, useLastWorkout, useMe, useProfile, useWeekStartsOn } from '@/lib/hooks';
+import { useDay, useLastWorkout, useMe, usePlanRange, useProfile, useWeekStartsOn } from '@/lib/hooks';
+import { addMacros, hasPending } from '@/lib/plan';
+import { usePlanActions } from '@/lib/usePlan';
 import { activitiesSummary, mealsSummary } from '@/lib/movement';
 import { useHomeSections } from '@/lib/useHomeSections';
 import { useWorkoutActions } from '@/lib/useWorkouts';
@@ -24,7 +26,8 @@ import { ConsistencyCard } from './ConsistencyCard';
 import { FoodPortionSheet } from './FoodPortionSheet';
 import { CloseDayCard } from './CloseDayCard';
 import { CollapsibleSection } from './CollapsibleSection';
-import { PlusIcon, PotIcon, RepeatIcon } from './Icons';
+import { CalendarIcon, PlusIcon, PotIcon, RepeatIcon } from './Icons';
+import { PlannedRows } from './PlannedRows';
 import { type DraftItem, toMealPayload } from './ItemsEditor';
 import { ItemSheet } from './ItemSheet';
 import { MacroDots } from './MacroLegend';
@@ -72,6 +75,10 @@ export function TodayView() {
   // O dia anterior (em cache do SWR) alimenta o "Repetir ontem" dos cards vazios
   const { data: yesterday } = useDay(addDays(date, -1));
   const quick = useQuickMeals();
+  // Planejado do dia: aparece dentro dos cards e como projeção no arco; nunca entra nos totais
+  const planDay = usePlanRange(date, date).data?.days[0];
+  const planActions = usePlanActions();
+  const pendingPlan = date === today ? (planDay?.pending ?? null) : null;
   const [repeating, setRepeating] = useState<MealType | null>(null);
   const { mutate: globalMutate } = useSWRConfig();
   const [selected, setSelected] = useState<{ meal: Meal; item: MealItem } | null>(null);
@@ -194,6 +201,7 @@ export function TodayView() {
             hideCalories={hide}
             movement={data?.movement}
             isToday={date === today}
+            pending={pendingPlan && hasPending(pendingPlan) ? pendingPlan : undefined}
           />
           {/* Soma do treino ligada: a meta base e o bônus aparecem separados */}
           {!hide && data?.goalBonusKcal ? (
@@ -202,6 +210,13 @@ export function TodayView() {
             </p>
           ) : null}
         </section>
+
+        {date === today && new Date().getHours() >= 18 && (
+          <Link href={`/plan?day=${addDays(today, 1)}`} className="plan-tomorrow">
+            <CalendarIcon width={18} height={18} aria-hidden />
+            Planejar amanhã
+          </Link>
+        )}
 
         {date === today && <FastingLine />}
 
@@ -321,6 +336,8 @@ export function TodayView() {
                       </div>
                     </div>
                   )}
+
+                  <PlannedRows entries={planDay?.entries.filter((e) => e.type === type) ?? []} date={date} today={today} hide={hide} actions={planActions} />
                 </section>
               );
             })}

@@ -3,6 +3,7 @@
 import useSWR from 'swr';
 import { todayISO } from './date';
 import type { AiQuota } from './aiQuota';
+import type { PlanRange } from './plan';
 import type { MovementWeek, WaterDay, WaterRangeDay } from './types';
 import type { AdaptiveStatus, Household, SharedOffer, WeightSummary, Workout, DaySummary, Favorite, MealType, Me, Profile, RecentMeal, WeekStart } from './types';
 
@@ -78,4 +79,9 @@ export function useWaterRange(from: string, to: string, enabled = true) {
 
 export function useWaterStreak(today: string, enabled = true) {
   return useSWR<{ current: number; best: number }>(enabled ? `/water/streak?today=${today}` : null);
+}
+
+/** Planejamento de refeições entre duas datas (até 31 dias). */
+export function usePlanRange(from: string, to: string, enabled = true) {
+  return useSWR<PlanRange>(enabled ? `/plan?from=${from}&to=${to}` : null, { keepPreviousData: true, revalidateOnFocus: true });
 }

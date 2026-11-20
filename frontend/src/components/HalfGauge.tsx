@@ -141,6 +141,18 @@ export function HalfGauge({
           return (
             <g key={a.key}>
               <path d={d} fill="none" strokeWidth={strokeWidth} strokeLinecap="round" style={{ stroke: a.from }} strokeOpacity={0.18} />
+              {a.ghost !== undefined && a.ghost > a.value && a.target > 0 && (
+                <path
+                  d={d}
+                  fill="none"
+                  strokeWidth={strokeWidth}
+                  pathLength={100}
+                  strokeLinecap="butt"
+                  strokeDasharray={ghostDash(fillFraction(a.ghost, a.target) * 100)}
+                  className="half-ghost"
+                  style={{ stroke: a.from }}
+                />
+              )}
               {(fractions[i] > 0.004 || (shown[i] ?? 0) > 0.004) && (
                 <path
                   d={d}
@@ -175,6 +187,13 @@ export function HalfGauge({
       )}
     </div>
   );
+}
+
+/** Segmento tracejado de `len` (em % do arco, com pathLength=100): traços de 2 com vão de 2,5, e nada depois. */
+function ghostDash(len: number) {
+  const n = Math.floor(len / 4.5);
+  const rest = Math.max(0, Math.min(2, len - n * 4.5));
+  return `${Array.from({ length: n }, () => '2 2.5').join(' ')} ${rest} 100`.trim();
 }
 
 const describe = (a: GaugeArc) =>

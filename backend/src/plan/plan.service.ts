@@ -197,6 +197,14 @@ export class PlanService implements OnModuleInit, OnModuleDestroy {
     return { entry: this.serialize(out.entry), meal: this.meals.serializeMeal(out.meal), addedItemIds: out.addedItemIds, merged: out.merged };
   }
 
+  async link(userId: string, id: string, mealId: string) {
+    const e = await this.owned(userId, id);
+    if (e.status === PlanStatus.LOGGED) throw new ConflictException('Este item já foi registrado');
+    const meal = await this.prisma.meal.findFirst({ where: { id: mealId, userId }, select: { id: true } });
+    if (!meal) throw new NotFoundException('Refeição não encontrada');
+    return this.serialize(await this.prisma.mealPlanEntry.update({ where: { id }, data: { status: PlanStatus.LOGGED, loggedMealId: meal.id } }));
+  }
+
   async skip(userId: string, id: string) {
     const e = await this.owned(userId, id);
     if (e.status === PlanStatus.LOGGED) throw new ConflictException('Este item já foi registrado');

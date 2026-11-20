@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, P
 import type { AuthUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { DayParamDto } from '../meals/dto/meal.dto';
-import { BatchPlanDto, CopyPlanDto, CopyWeekDto, CreatePlanDto, LogPlanDto, PlanRangeQueryDto, RestorePlanDto, UpdatePlanDto } from './dto/plan.dto';
+import { BatchPlanDto, CopyPlanDto, CopyWeekDto, CreatePlanDto, LinkPlanDto, LogPlanDto, PlanRangeQueryDto, RestorePlanDto, UpdatePlanDto } from './dto/plan.dto';
 import { PlanService } from './plan.service';
 
 /** Planejamento de refeições. Tudo só do próprio usuário. */
@@ -64,6 +64,13 @@ export class PlanController {
   @HttpCode(200)
   log(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: LogPlanDto) {
     return this.plan.log(user.id, id, dto);
+  }
+
+  /** "Ajustar": a pessoa registrou pela Nova refeição; o item do plano passa a registrado e aponta para ela. */
+  @Post(':id/link')
+  @HttpCode(200)
+  link(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: LinkPlanDto) {
+    return this.plan.link(user.id, id, dto.mealId);
   }
 
   @Post(':id/skip')

@@ -5791,3 +5791,77 @@ body:has(.report-screen) .app-content {
   gap: 4px;
   display: grid;
 }
+
+/* --------------------------------------------------------------------------
+   Planejamento de refeições (/plan) e itens planejados na Hoje
+   -------------------------------------------------------------------------- */
+
+.plan-screen { max-width: 560px; }
+.plan-weeknav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-strip { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.plan-strip::-webkit-scrollbar { display: none; }
+.plan-pill {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 56px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.plan-pill[aria-pressed='true'] { background: var(--glass-strong); color: var(--text); box-shadow: inset 0 0 0 2px var(--accent); border-color: transparent; }
+.plan-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+.plan-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.plan-col[data-past] { opacity: 0.8; }
+.plan-col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-col-foot { display: flex; flex-direction: column; gap: 4px; }
+.plan-hint { color: var(--text-2); }
+.plan-meal { display: flex; flex-direction: column; gap: 8px; }
+.plan-entry { display: flex; align-items: center; gap: 8px; }
+.plan-entry[data-status='SKIPPED'] .plan-entry-main { opacity: 0.6; }
+.plan-entry-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.plan-comi { min-height: 44px; padding-inline: 14px; }
+.plan-more { min-width: 44px; min-height: 44px; font-size: 1.25rem; line-height: 1; }
+.plan-line { gap: 8px; }
+.plan-grams { display: inline-flex; align-items: center; gap: 4px; }
+.plan-grams .input { width: 5.5rem; min-height: 44px; text-align: right; }
+.plan-dates { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.plan-date-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--glass-line); }
+.plan-week { display: none; }
+.plan-tomorrow {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+  border-radius: 999px; padding: 0 16px; text-decoration: none; color: inherit;
+  border: 1px dashed var(--text-3);
+  font-size: 0.9375rem;
+}
+@media (min-width: 1100px) {
+  .plan-screen { max-width: 1280px; }
+  .plan-day-view { display: none; }
+  .plan-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .plan-col-compact .plan-meal { padding: 10px; }
+  .plan-col-compact .plan-comi { padding-inline: 10px; }
+}
+
+/* Itens planejados dentro do card da refeição (linhas "fantasma") */
+.planned-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.planned-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px;
+  border-radius: 14px; border: 1px dashed var(--text-3); opacity: 0.85;
+}
+.planned-row[data-past] { opacity: 0.65; }
+.planned-main { flex: 1 1 10rem; min-width: 0; display: flex; flex-direction: column; }
+.planned-actions { display: flex; align-items: center; gap: 6px; }
+.planned-menu { position: relative; }
+.planned-pop { position: absolute; right: 0; top: 100%; z-index: 5; padding: 6px; border-radius: 14px; min-width: 9rem; }
+.badge-planned { background: transparent; border: 1px dashed currentColor; color: inherit; }
+
+.half-ghost { opacity: 0.6; }
+.planned-main .list-row-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
