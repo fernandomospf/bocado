@@ -20,6 +20,7 @@ import { FastingModule } from './fasting/fasting.module';
 import { HouseholdModule } from './household/household.module';
 import { HealthModule } from './health/health.module';
 import { MealsModule } from './meals/meals.module';
+import { PlanModule } from './plan/plan.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfileModule } from './profile/profile.module';
 import { ReportsModule } from './reports/reports.module';
@@ -41,6 +42,7 @@ import { WorkoutsModule } from './workouts/workouts.module';
     AdminModule,
     ProfileModule,
     MealsModule,
+    PlanModule,
     FavoritesModule,
     FoodsModule,
     RecipesModule,

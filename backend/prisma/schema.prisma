@@ -26,6 +26,13 @@ enum GoalType {
   GAIN
 }
 
+/// Situação de um item do planejamento de refeições
+enum PlanStatus {
+  PLANNED
+  LOGGED
+  SKIPPED
+}
+
 enum WeekStart {
   MONDAY
   SUNDAY
@@ -123,6 +130,7 @@ model User {
   waterEntries   WaterEntry[]
   waterDays      WaterDay[]
   mealsSharedByMe Meal[] @relation("MealSharedBy")
+  mealPlanEntries MealPlanEntry[]
   betaInvitesCreated BetaInvite[] @relation("BetaInviteCreator")
   betaInviteUse  BetaInviteUse?
   offersSent     SharedMealOffer[] @relation("OfferFrom")
@@ -216,10 +224,35 @@ model Meal {
   sharedBy      User?    @relation("MealSharedBy", fields: [sharedById], references: [id], onDelete: SetNull)
   /// Fração da refeição original que ficou com este diário (0 a 1)
   share         Float?
+  planEntries   MealPlanEntry[]
 
   @@index([userId, date])
   @@index([sharedGroupId])
   @@map("meals")
+}
+
+/// Refeição planejada (dia ou semana). NÃO entra nos totais do dia: só o que foi registrado (Meal) conta.
+/// `items` é um snapshot: [{ name, grams, kcal, protein, carbs, fat, foodId?, recipeId? }]
+model MealPlanEntry {
+  id           String     @id @default(uuid()) @db.Uuid
+  userId       String     @db.Uuid
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date         DateTime   @db.Date
+  type         MealType
+  items        Json
+  note         String?
+  status       PlanStatus @default(PLANNED)
+  /// Refeição real criada ao registrar ("Comi")
+  loggedMealId String?    @db.Uuid
+  loggedMeal   Meal?      @relation(fields: [loggedMealId], references: [id], onDelete: SetNull)
+  /// Porções de um mesmo preparo em lote (marmitas)
+  batchId      String?    @db.Uuid
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([userId, date])
+  @@index([loggedMealId])
+  @@map("meal_plan_entries")
 }
 
 model MealItem {

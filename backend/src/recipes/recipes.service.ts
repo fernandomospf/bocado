@@ -4,7 +4,7 @@ import { NORMALIZED_NAME_SQL, normalizeName } from '../foods/food-normalize';
 import { PrismaService } from '../prisma/prisma.service';
 import { SaveRecipeDto } from './dto/recipe.dto';
 import { computeRecipe } from './recipe.math';
-import { buildShoppingList } from './shopping-list';
+import { buildShoppingList, type ShoppingRecipe } from './shopping-list';
 
 type RecipeWithIngredients = Recipe & { ingredients: RecipeIngredient[] };
 
@@ -136,6 +136,53 @@ export class RecipesService {
       groups,
       itemCount: groups.reduce((s, g) => s + g.items.length, 0),
     };
+  }
+
+  /** Receita visível à pessoa, com os ingredientes (usada pelo planejamento em lote). Nula se não for dela nem da casa. */
+  async visibleRecipe(userId: string, id: string) {
+    const recipe = await this.prisma.recipe.findFirst({
+      where: { AND: [{ id }, await this.visibleWhere(userId)] },
+      include: { ingredients: { orderBy: { position: 'asc' } } },
+    });
+    return recipe ? { ...recipe, baseGrams: baseGramsOf(recipe, recipe.ingredients) } : null;
+  }
+
+  /**
+   * Itens do planejamento viram entrada da lista de compras (mesma soma e mesmo arredondamento da lista de receitas):
+   * item de receita visível = ingredientes na proporção da porção (gramas do item / peso base da receita);
+   * qualquer outro item = ele mesmo, pelos gramas (a categoria vem da TACO quando há foodId).
+   */
+  async expandForShopping(
+    userId: string,
+    lines: { recipeId?: string | null; foodId?: string | null; name: string; grams: number }[],
+  ): Promise<ShoppingRecipe[]> {
+    const recipeIds = [...new Set(lines.map((l) => l.recipeId).filter((v): v is string => !!v))];
+    const recipes = recipeIds.length
+      ? await this.prisma.recipe.findMany({
+          where: { AND: [{ id: { in: recipeIds } }, await this.visibleWhere(userId)] },
+          include: { ingredients: { orderBy: { position: 'asc' }, include: { food: { select: { category: true, source: true } } } } },
+        })
+      : [];
+    const byId = new Map(recipes.map((r) => [r.id, r]));
+    const foodIds = [...new Set(lines.filter((l) => !(l.recipeId && byId.has(l.recipeId))).map((l) => l.foodId).filter((v): v is string => !!v))];
+    const foods = foodIds.length
+      ? await this.prisma.food.findMany({ where: { id: { in: foodIds }, source: FoodSource.TACO }, select: { id: true, category: true } })
+      : [];
+    const category = new Map(foods.map((f) => [f.id, f.category]));
+
+    return lines.map((l) => {
+      const r = l.recipeId ? byId.get(l.recipeId) : undefined;
+      if (!r) return { times: 1, ingredients: [{ name: l.name, grams: l.grams, category: (l.foodId && category.get(l.foodId)) || null }] };
+      const base = baseGramsOf(r, r.ingredients);
+      return {
+        times: base > 0 ? l.grams / base : 0,
+        ingredients: r.ingredients.map((i) => ({
+          name: i.name,
+          grams: i.grams,
+          category: i.food?.source === FoodSource.TACO ? i.food.category : null,
+        })),
+      };
+    });
   }
 
   async get(userId: string, id: string) {
