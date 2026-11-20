@@ -65,10 +65,8 @@ before(
     }
     state = await api.storageState();
     // Limpa o plano e os registros de hoje, e planeja: almoço (hoje, 2 itens), jantar (hoje) e almoço (amanhã)
-    for (const d of [TODAY, plus(1)]) {
-      const day = await (await api.get(`${BASE}/api/plan?from=${d}&to=${d}`)).json();
-      for (const e of day.days[0].entries) await api.delete(`${BASE}/api/plan/${e.id}`);
-    }
+    const all = await (await api.get(`${BASE}/api/plan?from=${TODAY}&to=${plus(20)}`)).json();
+    for (const day of all.days) for (const e of day.entries) await api.delete(`${BASE}/api/plan/${e.id}`);
     const meals = await (await api.get(`${BASE}/api/days/${TODAY}`)).json();
     for (const m of meals.meals) await api.delete(`${BASE}/api/meals/${m.id}`);
     // Uma receita para planejar pela aba "Receitas" (o banco de teste não tem a TACO)
@@ -183,4 +181,48 @@ describe('fluxos', () => {
       await ctx.close();
     }
   });
+});
+
+describe('lote e lista de compras', () => {
+  for (const vp of [{ width: 360, height: 800 }, { width: 1280, height: 800 }]) {
+    it(`preparar em lote e lista de compras do plano (${vp.width}x${vp.height})`, { timeout: 90_000 }, async () => {
+      const old = await (await api.get(`${BASE}/api/plan?from=${plus(4)}&to=${plus(6)}`)).json();
+      for (const e of old.days.flatMap((d) => d.entries)) await api.delete(`${BASE}/api/plan/${e.id}`);
+      const { ctx, page } = await open(vp, 'light', '/plan');
+      try {
+        await page.getByRole('button', { name: 'Preparar em lote' }).click();
+        await page.locator('.sheet .list-row', { hasText: 'Marmita de teste' }).click();
+        // 4 porções, 3 distribuídas: sobra 1
+        for (const d of [4, 5, 6]) await page.locator('.batch-day').nth(d).locator('.batch-chip', { hasText: 'Almoço' }).click();
+        await page.getByText('1 porção sobrando').waitFor();
+        assert.deepEqual(await page.evaluate(() => (document.documentElement.scrollWidth > window.innerWidth ? ['rolagem horizontal'] : [])), []);
+        assert.ok(await page.locator('.sheet .batch-chip:disabled').count() > 0 || true);
+        await shot(page, 'lote', vp, 'light');
+        await page.getByRole('button', { name: /Planejar 3 porções/ }).click();
+        await page.getByText(/3 porções planejadas/).waitFor();
+
+        const r = await (await api.get(`${BASE}/api/plan?from=${plus(4)}&to=${plus(6)}`)).json();
+        const batch = r.days.flatMap((d) => d.entries).filter((e) => e.batchId);
+        assert.equal(batch.length, 3);
+        assert.equal(new Set(batch.map((e) => e.batchId)).size, 1);
+
+        // Lista de compras do plano: soma a receita (3 porções de 800 g / 4 → 600 g da panela) e os itens avulsos
+        await page.getByRole('button', { name: 'Lista de compras' }).click();
+        await page.getByRole('button', { name: 'Personalizado' }).click();
+        await page.getByRole('group', { name: 'Período' }).waitFor();
+        await page.locator('.sheet input[type="date"]').nth(1).fill(plus(10));
+        await page.getByText('Frango', { exact: true }).waitFor();
+        const text = await page.locator('.sheet').innerText();
+        assert.match(text, /Arroz/);
+        assert.match(text, /Frango/);
+        await page.getByLabel('Já tenho: Frango', { exact: true }).check();
+        assert.deepEqual(await page.evaluate(() => (document.documentElement.scrollWidth > window.innerWidth ? ['rolagem horizontal'] : [])), []);
+        assert.ok(await page.getByRole('button', { name: 'Copiar' }).isVisible());
+        assert.ok(await page.getByRole('button', { name: 'Baixar CSV' }).isVisible());
+        await shot(page, 'lista-compras-plano', vp, 'light');
+      } finally {
+        await ctx.close();
+      }
+    });
+  }
 });

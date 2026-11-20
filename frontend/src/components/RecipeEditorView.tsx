@@ -4,13 +4,15 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import { api, errorMessage } from '@/lib/api';
+import { todayISO } from '@/lib/date';
 import { fmtDec, fmtInt, parseNum } from '@/lib/format';
 import { computeRecipe } from '@/lib/recipe';
 import type { RecipeDetail } from '@/lib/types';
 import { useDisplayPrefs } from '@/lib/display-prefs';
 import { useHousehold } from '@/lib/hooks';
 import { FoodSearch } from './FoodSearch';
-import { ChevronLeft, PlusIcon } from './Icons';
+import { ChevronLeft, PlusIcon, PotIcon } from './Icons';
+import { PlanBatchSheet } from './PlanBatchSheet';
 import { type DraftItem, draftFromValues, ItemsEditor, newDraft, toPayload } from './ItemsEditor';
 import { MacroDots } from './MacroLegend';
 
@@ -24,6 +26,7 @@ export function RecipeEditorView({ id }: { id: string }) {
   const router = useRouter();
   const { mutate } = useSWRConfig();
   const isNew = id === 'new';
+  const [batching, setBatching] = useState(false);
   const { data, error: loadError } = useSWR<RecipeDetail>(isNew ? null : `/recipes/${id}`);
 
   const [name, setName] = useState('');
@@ -306,6 +309,14 @@ export function RecipeEditorView({ id }: { id: string }) {
               </label>
             </section>
           )}
+
+          {!isNew && (
+            <button type="button" className="btn btn-glass btn-block" onClick={() => setBatching(true)}>
+              <PotIcon width={20} height={20} />
+              Preparar em lote
+            </button>
+          )}
+          {batching && <PlanBatchSheet today={todayISO()} recipeId={id} onClose={() => setBatching(false)} />}
 
           {readOnly && (
             <button className="btn btn-primary btn-block" onClick={duplicate} disabled={!!busy}>

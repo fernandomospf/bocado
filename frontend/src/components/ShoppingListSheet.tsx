@@ -1,11 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { api, errorMessage } from '@/lib/api';
-import { saveFile } from '@/lib/saveFile';
-import { fmtQty, itemKey, type ShoppingList, shoppingToCsv, shoppingToText } from '@/lib/shopping';
+import type { ShoppingList } from '@/lib/shopping';
 import type { RecipeSummary } from '@/lib/types';
 import { Sheet } from './Sheet';
+import { ShoppingResult } from './ShoppingResult';
 import { useToast } from './Toast';
 
 const MAX_TIMES = 10;
@@ -18,12 +18,8 @@ export function ShoppingListSheet({ recipes, onClose }: { recipes: RecipeSummary
   const toast = useToast();
   const [times, setTimes] = useState<Record<string, number>>({});
   const [list, setList] = useState<ShoppingList | null>(null);
-  const [have, setHave] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const picked = Object.entries(times).filter(([, t]) => t > 0);
-  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-
-  const text = useMemo(() => (list ? shoppingToText(list.groups, have) : ''), [list, have]);
 
   async function generate() {
     setBusy(true);
@@ -33,41 +29,6 @@ export function ShoppingListSheet({ recipes, onClose }: { recipes: RecipeSummary
       toast.show({ message: errorMessage(err), tone: 'error' });
     } finally {
       setBusy(false);
-    }
-  }
-
-  function toggleHave(key: string) {
-    setHave((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-  }
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.show({ message: 'Lista copiada' });
-    } catch {
-      toast.show({ message: 'Não foi possível copiar. Use Compartilhar ou o CSV.', tone: 'error' });
-    }
-  }
-
-  async function share() {
-    try {
-      await navigator.share({ title: 'Lista de compras', text });
-    } catch {
-      // A pessoa fechou a folha de compartilhar: nada a fazer
-    }
-  }
-
-  async function csv() {
-    if (!list) return;
-    try {
-      await saveFile(new Blob([shoppingToCsv(list.groups)], { type: 'text/csv;charset=utf-8' }), 'bocado-lista-de-compras.csv');
-    } catch (err) {
-      toast.show({ message: errorMessage(err), tone: 'error' });
     }
   }
 
@@ -105,48 +66,7 @@ export function ShoppingListSheet({ recipes, onClose }: { recipes: RecipeSummary
           </button>
         </div>
       ) : (
-        <div className="stack-lg">
-          <div>
-            <h2 className="title">Lista de compras</h2>
-            <p className="caption">{list.recipes.map((r) => `${r.name} ${r.times}×`).join(' · ')}</p>
-          </div>
-          {list.groups.map((g) => (
-            <section key={g.category} className="stack-sm" aria-label={g.category}>
-              <h3 className="field-label">{g.category}</h3>
-              <ul className="list">
-                {g.items.map((i) => {
-                  const key = itemKey(g.category, i.name);
-                  return (
-                    <li key={key}>
-                      <label className="check-row shopping-item" data-have={have.has(key) || undefined}>
-                        <input type="checkbox" checked={have.has(key)} onChange={() => toggleHave(key)} aria-label={`Já tenho: ${i.name}`} />
-                        <span className="list-row-main">{i.name}</span>
-                        <span className="num">{fmtQty(i.grams)}</span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-          <p className="caption">Marque o que já tem em casa: fica só neste aparelho e sai da lista copiada.</p>
-          <div className="grid-2">
-            <button type="button" className="btn btn-glass" onClick={copy}>
-              Copiar
-            </button>
-            {canShare && (
-              <button type="button" className="btn btn-glass" onClick={share}>
-                Compartilhar
-              </button>
-            )}
-            <button type="button" className="btn btn-glass" onClick={csv}>
-              Baixar CSV
-            </button>
-            <button type="button" className="btn btn-plain" onClick={() => setList(null)}>
-              Mudar receitas
-            </button>
-          </div>
-        </div>
+        <ShoppingResult groups={list.groups} caption={list.recipes.map((r) => `${r.name} ${r.times}×`).join(' · ')} onBack={() => setList(null)} backLabel="Mudar receitas" />
       )}
     </Sheet>
   );

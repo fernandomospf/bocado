@@ -5865,3 +5865,16 @@ body:has(.report-screen) .app-content {
 
 .half-ghost { opacity: 0.6; }
 .planned-main .list-row-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Preparar em lote: um dia por linha, com chips de refeição */
+.plan-extras { gap: 8px; }
+.batch-days { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.batch-day { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.batch-day-label { flex: 0 0 5.5rem; font-size: 0.875rem; }
+.batch-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1 1 auto; }
+.batch-chip {
+  min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 999px; font: inherit; font-size: 0.8125rem;
+  color: var(--text); background: var(--glass); border: 1px solid var(--glass-line);
+}
+.batch-chip[aria-pressed='true'] { background: var(--glass-strong); box-shadow: inset 0 0 0 2px var(--accent); }
+.batch-chip:disabled { opacity: 0.45; }
