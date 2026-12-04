@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
 import { ApiError, fetcher } from '@/lib/api';
+import { homeSeedMiddleware } from '@/lib/home';
 import { ToastProvider } from './Toast';
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -10,6 +11,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <SWRConfig
       value={{
         fetcher,
+        use: [homeSeedMiddleware],
         revalidateOnFocus: true,
         keepPreviousData: true,
         // 4xx não melhora repetindo

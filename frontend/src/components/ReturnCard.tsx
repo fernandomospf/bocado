@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import { useDay, useFavorites } from '@/lib/hooks';
 import { RETURN_DISMISS_KEY, returnCardVisible, type LastLog } from '@/lib/returnCard';
+import { HOME_CARDS_EVENT } from '@/lib/home-cards';
 import { tap } from '@/lib/haptics';
 import { useQuickMeals } from '@/lib/quickMeals';
 import { useSpeechSupported } from '@/lib/speech';
@@ -46,6 +47,7 @@ export function ReturnCard({ date }: { date: string }) {
       // Sem armazenamento: dispensa só nesta sessão
     }
     setDismissedFor(value);
+    window.dispatchEvent(new Event(HOME_CARDS_EVENT));
   }
 
   const addHref = `/add?type=BREAKFAST&date=${date}`;

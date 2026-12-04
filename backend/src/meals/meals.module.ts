@@ -9,6 +9,6 @@ import { SharedMealsService } from './shared-meals.service';
   imports: [ProfileModule],
   controllers: [MealsController, SharedMealsController],
   providers: [MealsService, SharedMealsService],
-  exports: [MealsService],
+  exports: [MealsService, SharedMealsService],
 })
 export class MealsModule {}

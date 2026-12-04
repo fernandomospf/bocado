@@ -184,6 +184,9 @@ model Profile {
   movementDailyGoalMin   Int?    @default(30)
   /// Dias de descanso (0 = domingo … 6 = sábado): sem meta nesses dias
   movementRestDays       Int[]   @default([])
+  /// Tela Hoje: o que o centro do medidor mostra ("KCAL" ou "PROTEIN") e quais itens aparecem na legenda
+  homeGaugeCenter        String  @default("KCAL")
+  homeLegend             String[] @default(["protein", "carbs", "fat", "burned"])
   /// Soma 50% do gasto estimado (líquido) à meta do dia. Só pode ficar ligada com a estimativa ligada
   workoutAddToGoal       Boolean @default(false)
   /// Registro pessoal de suplementos e medicações (dado sensível, desligado por padrão; indisponível a menores de 18)

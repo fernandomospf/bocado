@@ -17,6 +17,7 @@ import { FavoritesModule } from './favorites/favorites.module';
 import { FoodsModule } from './foods/foods.module';
 import { Glp1Module } from './glp1/glp1.module';
 import { FastingModule } from './fasting/fasting.module';
+import { HomeModule } from './home/home.module';
 import { HouseholdModule } from './household/household.module';
 import { HealthModule } from './health/health.module';
 import { MealsModule } from './meals/meals.module';
@@ -43,6 +44,7 @@ import { WorkoutsModule } from './workouts/workouts.module';
     ProfileModule,
     MealsModule,
     PlanModule,
+    HomeModule,
     FavoritesModule,
     FoodsModule,
     RecipesModule,

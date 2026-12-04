@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { ProfileView } from '@/components/ProfileView';
+import { SettingsView } from '@/components/SettingsView';
 
 export const metadata: Metadata = { title: 'Perfil' };
 
 export default function ProfilePage() {
-  return <ProfileView />;
+  return <SettingsView />;
 }

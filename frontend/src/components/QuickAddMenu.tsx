@@ -23,9 +23,10 @@ export function QuickAddMenu() {
   const hasSupplements = useHasActiveSupplements();
   const canSpeak = useSpeechSupported();
   const { data: profile } = useProfile();
-  const { data: last } = useLastWorkout();
   const { repeat } = useWorkoutActions();
   const [open, setOpen] = useState(false);
+  // O "Repetir último" só é buscado com o menu aberto (a Home já traz o último treino)
+  const { data: last } = useLastWorkout(open);
   // Dia usado pelo item "Refeição": o da Hoje, se for o caso; calculado ao abrir
   const [mealHref, setMealHref] = useState('/add');
   const wrap = useRef<HTMLDivElement>(null);

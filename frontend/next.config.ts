@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
     proxyTimeout: 90_000,
   },
   // Mesmo domínio para web e API: cookies httpOnly funcionam sem CORS
+  // Ajustes: as subtelas moram em /profile/<seção>; "/perfil" e "/perfil/<seção>" levam até elas
+  async redirects() {
+    return [
+      { source: '/perfil', destination: '/profile', permanent: false },
+      { source: '/perfil/:section', destination: '/profile/:section', permanent: false },
+    ];
+  },
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${apiUrl}/api/:path*` }];
   },

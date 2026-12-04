@@ -8,7 +8,7 @@ import { api } from '@/lib/api';
 import { addDays, dayTitle, isValidISO, todayISO } from '@/lib/date';
 import { fmtInt } from '@/lib/format';
 import { tap } from '@/lib/haptics';
-import { useDay, useLastWorkout, useMe, usePlanRange, useProfile, useWeekStartsOn } from '@/lib/hooks';
+import { useDay, useHome, useLastWorkout, useMe, usePlanRange, useProfile, useWeekStartsOn } from '@/lib/hooks';
 import { addMacros, hasPending } from '@/lib/plan';
 import { usePlanActions } from '@/lib/usePlan';
 import { activitiesSummary, mealsSummary } from '@/lib/movement';
@@ -22,7 +22,6 @@ import type { FoodResult, Meal, MealItem, MealType } from '@/lib/types';
 import { useShortcuts } from '@/lib/useShortcuts';
 import { useDisplayPrefs } from '@/lib/display-prefs';
 import { Kcal } from './Kcal';
-import { ConsistencyCard } from './ConsistencyCard';
 import { FoodPortionSheet } from './FoodPortionSheet';
 import { CloseDayCard } from './CloseDayCard';
 import { CollapsibleSection } from './CollapsibleSection';
@@ -32,17 +31,15 @@ import { type DraftItem, toMealPayload } from './ItemsEditor';
 import { ItemSheet } from './ItemSheet';
 import { MacroDots } from './MacroLegend';
 import { RecipePickerSheet } from './RecipePickerSheet';
-import { OfferCards } from './OfferCards';
 import type { SplitState } from './SplitPicker';
+import { ConsistencyCard } from './ConsistencyCard';
 import { GaugeCluster } from './GaugeCluster';
+import { HomeCards } from './HomeCards';
 import { Glp1Home } from './Glp1';
-import { ReportShareNotice } from './ReportShare';
-import { ReturnCard } from './ReturnCard';
 import { FastingLine } from './Fasting';
 import { SupplementsSection, useSupplementsToday } from './SupplementsSection';
 import { useQuickSheets } from './QuickSheets';
 import { DayPills } from './DayPills';
-import { WeeklyCard } from './WeeklyCard';
 import { WorkoutLine } from './WorkoutLine';
 
 /** Distância mínima (px) do arraste horizontal que troca de dia. */
@@ -59,12 +56,41 @@ function ignoresSwipe(target: EventTarget | null) {
   return false;
 }
 
+/**
+ * A Home abre com UMA chamada (GET /api/home): ela grava tudo no cache e só então os componentes montam, então nenhum
+ * deles pede de novo. Até lá, um esqueleto. Se a chamada falhar, a Home abre mesmo assim (cada parte pede o seu).
+ */
 export function TodayView() {
-  const router = useRouter();
   const params = useSearchParams();
   const today = todayISO();
   const param = params.get('date');
   const date = isValidISO(param) && param <= today ? param : today;
+  const { hideCalories: hide } = useDisplayPrefs();
+  const [hour] = useState(() => new Date().getHours());
+  // Faixa das pílulas (anteontem a hoje) e, no modo sem calorias, a da constância (60 dias)
+  const ranges = [addDays(today, -2), ...(hide ? [addDays(today, -59)] : [])];
+  const home = useHome(date, today, hour, ranges);
+
+  if (!home.data && !home.error) {
+    return (
+      <main className="screen today-screen" aria-busy="true">
+        <header className="header">
+          <div>
+            <p className="caption">{date === today ? 'Seu dia' : 'Revendo'}</p>
+            <h1 className="large-title">{dayTitle(date)}</h1>
+          </div>
+        </header>
+        <div className="skeleton" style={{ height: 56 }} />
+        <div className="skeleton" style={{ height: 260 }} />
+        <div className="skeleton" style={{ height: 120 }} />
+      </main>
+    );
+  }
+  return <TodayBody date={date} today={today} />;
+}
+
+function TodayBody({ date, today }: { date: string; today: string }) {
+  const router = useRouter();
   const weekStartsOn = useWeekStartsOn();
   const { hideCalories: hide } = useDisplayPrefs();
   // Direção da última troca de dia: define de que lado o conteúdo entra (null = sem animação)
@@ -189,8 +215,6 @@ export function TodayView() {
           </p>
         )}
 
-        {date === today && <ReturnCard date={date} />}
-
         {/* key por dia: o bloco remonta e entra deslizando do lado da troca */}
         <section key={date} className="card glass day-slide gauge-card" aria-label="Resumo do dia">
           <GaugeCluster
@@ -211,6 +235,18 @@ export function TodayView() {
           ) : null}
         </section>
 
+        {/* No máximo UM card de destaque (por prioridade); os outros viram "N avisos" */}
+        <HomeCards
+          date={date}
+          today={today}
+          loggedToday={(data?.meals ?? []).some((m) => m.items.length > 0)}
+        />
+
+        {/* Linhas compactas: só as ativas */}
+        {date === today && <FastingLine />}
+
+        <Glp1Home date={date} />
+
         {date === today && new Date().getHours() >= 18 && (
           <Link href={`/plan?day=${addDays(today, 1)}`} className="plan-tomorrow">
             <CalendarIcon width={18} height={18} aria-hidden />
@@ -218,17 +254,7 @@ export function TodayView() {
           </Link>
         )}
 
-        {date === today && <FastingLine />}
-
-        {date === today && <ReportShareNotice />}
-
-        <Glp1Home date={date} />
-
-        <OfferCards />
-
         {hide && <ConsistencyCard today={today} />}
-
-        <WeeklyCard today={today} isToday={date === today} />
       </div>
 
       <div className="today-main">

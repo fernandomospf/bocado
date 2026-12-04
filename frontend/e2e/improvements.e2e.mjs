@@ -143,7 +143,7 @@ after(async () => browser?.close());
 
 describe('Importar histórico de peso', () => {
   it('prévia do CSV (período, médias, descartados, saltos e conflito)', async () => {
-    await check('importar-previa', '/profile', async (page) => {
+    await check('importar-previa', '/profile/peso', async (page) => {
       await page.getByRole('button', { name: 'Importar histórico' }).click();
       await page.getByLabel('Escolher arquivo').or(page.locator('input[type=file]')).first().setInputFiles({ name: 'peso.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV, 'utf8') });
       await page.getByText('dias com peso').waitFor();
@@ -183,7 +183,7 @@ describe('Atalhos', () => {
     await check('rapido-agua-invalido', '/rapido/agua?ml=999999', (page) => page.getByLabel('Quantidade (ml)').waitFor(), { scroll: false });
   });
   it('Perfil > Atalhos', async () => {
-    await check('perfil-atalhos', '/profile', (page) => page.getByText('Links dos atalhos').or(page.getByRole('list', { name: 'Links dos atalhos' })).first().waitFor(), { focus: '#atalhos' });
+    await check('perfil-atalhos', '/profile/atalhos', (page) => page.getByText('Links dos atalhos').or(page.getByRole('list', { name: 'Links dos atalhos' })).first().waitFor(), { focus: '#atalhos' });
   });
 });
 
@@ -197,6 +197,6 @@ describe('Acessibilidade: telas principais em alto contraste e com texto ampliad
     });
   }
   it('Perfil > Acessibilidade', async () => {
-    await check('perfil-acessibilidade', '/profile', (page) => page.getByText('Alto contraste').first().waitFor(), { focus: '#acessibilidade' });
+    await check('perfil-acessibilidade', '/profile/acessibilidade', (page) => page.getByText('Alto contraste').first().waitFor(), { focus: '#acessibilidade' });
   });
 });

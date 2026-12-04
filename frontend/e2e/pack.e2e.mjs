@@ -399,7 +399,7 @@ describe('Etapas 3 e 4: modo GLP-1 e jejum', () => {
   });
 
   it('Perfil: Uso de GLP-1 (piso de proteína, adaptativa pausada) e Jejum intermitente', async () => {
-    await check('perfil-glp1', 'a', '/profile', async (page) => {
+    await check('perfil-glp1', 'a', '/profile/suplementos', async (page) => {
       await page.getByText('Uso de GLP-1').waitFor();
       await page.getByText('Piso de proteína (g por dia)').scrollIntoViewIfNeeded();
       await page.getByText('Jejum intermitente').first().waitFor();

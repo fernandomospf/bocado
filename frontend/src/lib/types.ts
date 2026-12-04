@@ -61,6 +61,9 @@ export interface Profile extends BodyData {
   movementDailyGoalMin: number | null;
   /** Dias de descanso: 0 = domingo … 6 = sábado. */
   movementRestDays: number[];
+  /** Tela Hoje: o que fica no centro do medidor e quais itens aparecem na legenda. */
+  homeGaugeCenter: 'KCAL' | 'PROTEIN';
+  homeLegend: Array<'protein' | 'carbs' | 'fat' | 'burned'>;
   /** Registro de suplementos e medicações (dado sensível; desligado por padrão; indisponível a menores de 18 anos). */
   supplementsEnabled: boolean;
   /** Na tela Hoje, mostra "Medicação 1" / "Suplemento 2" em vez do nome. */

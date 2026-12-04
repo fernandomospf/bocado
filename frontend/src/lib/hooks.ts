@@ -1,6 +1,9 @@
 'use client';
 
-import useSWR from 'swr';
+import useSWR, { useSWRConfig } from 'swr';
+import { useEffect } from 'react';
+import { api } from './api';
+import { type HomeData, seedHome, setActiveHome } from './home';
 import { todayISO } from './date';
 import type { AiQuota } from './aiQuota';
 import type { PlanRange } from './plan';
@@ -39,8 +42,8 @@ export function useAdaptiveStatus(enabled = true) {
 }
 
 /** O último treino do usuário (para "repetir o último" e pré-selecionar o registro). */
-export function useLastWorkout() {
-  return useSWR<Workout | null>('/workouts/last', { revalidateOnFocus: false });
+export function useLastWorkout(enabled = true) {
+  return useSWR<Workout | null>(enabled ? '/workouts/last' : null, { revalidateOnFocus: false });
 }
 
 /** Último peso e tendência (para pré-preencher o "Registrar peso"). */
@@ -84,4 +87,28 @@ export function useWaterStreak(today: string, enabled = true) {
 /** Planejamento de refeições entre duas datas (até 31 dias). */
 export function usePlanRange(from: string, to: string, enabled = true) {
   return useSWR<PlanRange>(enabled ? `/plan?from=${from}&to=${to}` : null, { keepPreviousData: true, revalidateOnFocus: true });
+}
+
+/**
+ * A Home inteira numa chamada (GET /api/home). Ao chegar, a resposta é gravada no cache sob as chaves das rotas próprias
+ * (os componentes seguem usando os mesmos hooks, sem pedir de novo). `keepPreviousData` evita piscar ao trocar de dia.
+ */
+export function useHome(date: string, today: string, hour: number, ranges: string[]) {
+  const { mutate } = useSWRConfig();
+  const key = `/home?date=${date}&today=${today}&hour=${hour}${ranges.length ? `&ranges=${ranges.join(',')}` : ''}`;
+  const res = useSWR<HomeData>(
+    key,
+    async () => {
+      const home = await api<HomeData>(key);
+      // Grava antes de a Home aparecer: quem monta depois já encontra tudo no cache
+      await seedHome(mutate, home, hour);
+      return home;
+    },
+    { revalidateOnFocus: false },
+  );
+  useEffect(() => {
+    setActiveHome(date);
+    return () => setActiveHome(null);
+  }, [date]);
+  return res;
 }

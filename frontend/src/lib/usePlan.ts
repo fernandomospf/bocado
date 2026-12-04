@@ -26,7 +26,7 @@ export function usePlanActions() {
   const refresh = useCallback(
     async (...dates: string[]) => {
       await Promise.all([
-        mutate((key) => typeof key === 'string' && (key.startsWith('/plan') || key.startsWith('/home'))),
+        mutate((key) => typeof key === 'string' && (key.startsWith('/plan') || key.startsWith('/home') || key === '/first-steps')),
         ...dates.map((d) => revalidateDay(d)),
       ]);
     },

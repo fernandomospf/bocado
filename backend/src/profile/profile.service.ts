@@ -150,6 +150,8 @@ export class ProfileService {
         ...(dto.glp1Mode !== undefined ? { glp1Mode: dto.glp1Mode } : {}),
         ...(dto.proteinFloorG !== undefined ? { proteinFloorG: dto.proteinFloorG } : {}),
         ...(dto.movementDailyGoalMin !== undefined ? { movementDailyGoalMin: dto.movementDailyGoalMin } : {}),
+        ...(dto.homeGaugeCenter !== undefined ? { homeGaugeCenter: dto.homeGaugeCenter } : {}),
+        ...(dto.homeLegend !== undefined ? { homeLegend: dto.homeLegend } : {}),
         ...(dto.movementRestDays !== undefined ? { movementRestDays: [...dto.movementRestDays].sort((a, b) => a - b) } : {}),
       },
     });
@@ -206,6 +208,8 @@ export class ProfileService {
       movementEnabled: p.movementEnabled,
       movementDailyGoalMin: p.movementDailyGoalMin,
       movementRestDays: p.movementRestDays,
+      homeGaugeCenter: p.homeGaugeCenter,
+      homeLegend: p.homeLegend,
       supplementsEnabled: p.supplementsEnabled,
       supplementsMaskNamesOnHome: p.supplementsMaskNamesOnHome,
       fastingEnabled: p.fastingEnabled,

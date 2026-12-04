@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import { useDisplayPrefs } from '@/lib/display-prefs';
 import { fmtInt } from '@/lib/format';
+import { HOME_CARDS_EVENT } from '@/lib/home-cards';
 import { balanceText, periodLabel, weeklyDismissKey } from '@/lib/reports';
 import type { WeeklyListItem, WeeklyReport } from '@/lib/types';
 import { CloseIcon } from './Icons';
@@ -40,6 +41,7 @@ export function WeeklyCard({ today, isToday }: { today: string; isToday: boolean
   const dismiss = () => {
     localStorage.setItem(weeklyDismissKey(weekStart), '1');
     setDismissedWeek(weekStart);
+    window.dispatchEvent(new Event(HOME_CARDS_EVENT));
   };
 
   return (

@@ -37,7 +37,7 @@ function audit() {
     let bottom = 0;
     for (const el of document.querySelectorAll('.screen > *, .screen section, .screen article, .screen a, .screen button')) {
       const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.width > 0 && !el.closest('.tabbar, .sheet-root, [inert], [aria-hidden="true"]')) bottom = Math.max(bottom, r.bottom);
+      if (r.height > 0 && r.width > 0 && !el.closest('.tabbar, .sheet-root, [inert], [aria-hidden="true"]') && !(el.closest('details:not([open])') && !el.closest('summary'))) bottom = Math.max(bottom, r.bottom);
     }
     if (bottom > top + 1) problems.push(`conteúdo atrás da TabBar: ${Math.round(bottom)} > ${Math.round(top)}`);
     window.scrollTo(0, 0);

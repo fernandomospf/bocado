@@ -78,6 +78,8 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --tabbar-h: 64px;
+  /* Espaço no fim de todo conteúdo rolável com TabBar: altura da barra + área segura + 24px. Nada fica atrás dela. */
+  --tabbar-space: calc(var(--tabbar-h) + var(--safe-bottom) + 24px);
 
   /*
     Escala única de camadas. Toda camada fixa do app usa uma destas; valores pequenos (-1, 1, 2, 5) só aparecem
@@ -336,7 +338,7 @@ img {
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding: calc(var(--safe-top) + 14px) 18px calc(var(--safe-bottom) + var(--tabbar-h) + 40px);
+  padding: calc(var(--safe-top) + 14px) 18px var(--tabbar-space);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1327,15 +1329,29 @@ img {
   margin-bottom: 1px;
 }
 
-/* Legenda dos macros: uma linha, colunas iguais, separada por um fio */
+/* Legenda: macros à esquerda (grupo), calorias gastas à direita, separada por um fio */
 .macro-strip {
-  display: grid;
-  /* Com texto ampliado as colunas quebram em linhas em vez de se sobrepor */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.4rem), 1fr));
+  display: flex;
+  align-items: flex-start;
   gap: 8px;
   margin: 0;
   padding-top: 10px;
   border-top: 0.5px solid var(--glass-line);
+}
+
+.macro-strip-group {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  /* Com texto ampliado as colunas quebram em linhas em vez de se sobrepor */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.4rem), 1fr));
+  gap: 8px;
+}
+
+.macro-strip-burned {
+  flex: none;
+  padding-left: 10px;
+  border-left: 0.5px solid var(--glass-line);
 }
 
 .macro-strip-item {
@@ -5878,3 +5894,28 @@ body:has(.report-screen) .app-content {
 }
 .batch-chip[aria-pressed='true'] { background: var(--glass-strong); box-shadow: inset 0 0 0 2px var(--accent); }
 .batch-chip:disabled { opacity: 0.45; }
+
+/* Linha compacta "N avisos" (abre a folha com todos os avisos) */
+.home-avisos {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px;
+  padding: 0 16px; border-radius: 14px; font: inherit; font-size: 0.9375rem; color: var(--text);
+  background: var(--glass); border: 1px solid var(--glass-line);
+}
+
+/* Ajustes: lista de seções e subtelas */
+.settings-pair { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 560px) { .settings-pair { grid-template-columns: 1fr 1fr; } }
+.settings-row { min-height: 56px; text-decoration: none; color: inherit; }
+.settings-sub-title { min-width: 0; overflow-wrap: anywhere; }
+
+/* Primeiros passos */
+.first-steps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.first-step { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.first-step-mark {
+  flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--text-3); color: var(--text);
+}
+.first-step[data-done] .first-step-mark { background: var(--glass-strong); border-color: var(--accent); }
+.first-step[data-done] .first-step-label { color: var(--text-2); }
+.first-step-label { flex: 1; min-width: 0; font-size: 0.9375rem; }
+.first-step-go { flex: 0 0 auto; min-height: 44px; }

@@ -27,7 +27,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Política de Privacidade"
-      updatedAt="21 de novembro de 2026"
+      updatedAt="20 de novembro de 2026"
       toc={TOC}
       otherPage={{ href: '/termos', label: 'Termos de Uso' }}
     >
@@ -141,6 +141,16 @@ export default function PrivacyPage() {
         Eles ficam só com você: não aparecem para a casa nem para a administração, não são enviados à IA, não entram em
         análises de uso nem em registros técnicos (logs), entram em exportações só se você marcar essa opção e são apagados
         junto com a conta.
+      </p>
+      <h3>Planejamento de refeições</h3>
+      <p>
+        Se você planejar refeições, guardamos cada item planejado: a data, o tipo de refeição (café, almoço, lanche ou
+        jantar), os alimentos com as quantidades e os valores nutricionais no momento em que foram planejados, uma
+        observação opcional de até 140 caracteres, a situação (planejado, registrado ou &ldquo;não comi&rdquo;) e, nas
+        marmitas, um identificador que agrupa as porções do mesmo preparo. O que está planejado não conta nos seus totais do
+        dia: só entra quando você registra. Itens planejados e não tocados, de datas passadas há mais de 7 dias, são apagados
+        automaticamente. O planejamento é só seu: não aparece para a casa, para a administração nem para a IA, não vai para
+        o relatório do nutricionista e é apagado junto com a conta.
       </p>
       <h3>Confirmações do acervo</h3>
       <p>

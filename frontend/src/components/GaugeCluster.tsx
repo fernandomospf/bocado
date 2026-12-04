@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, useState } from 'react';
+import { useState } from 'react';
 import { fmtInt } from '@/lib/format';
 import { ringsFromKey } from '@/lib/gauge';
 import { macroView, waterView } from '@/lib/gaugeModel';
@@ -30,9 +30,8 @@ interface GaugeClusterProps {
   pending?: Macros;
 }
 
-/** Legenda curta (a Energia já está no centro; sem calorias, a Proteína também). */
+/** Legenda curta, à esquerda (a Energia já está no centro; sem calorias, a Proteína também). */
 const STRIP = [
-  { key: 'kcal', label: 'Energia', color: 'var(--ring-kcal)' },
   { key: 'protein', label: 'Proteína', color: 'var(--ring-protein)' },
   { key: 'carbs', label: 'Carbo', color: 'var(--ring-carbs)' },
   { key: 'fat', label: 'Gordura', color: 'var(--ring-fat)' },
@@ -69,10 +68,10 @@ export function GaugeCluster({ date, targets, totals, meals, hideCalories, movem
     );
   }
 
-  // Modo GLP-1: a proteína (contra o piso) vira o texto central; a energia continua no arco e passa para a linha de macros
+  // Centro: a Energia por padrão (preferência em Ajustes > Tela Hoje; sem calorias, a Proteína). O piso do modo GLP-1 vale na proteína
   const glp1 = profile?.glp1Mode === true;
   const floor = glp1 ? (profile?.proteinFloorG ?? targets.protein) : null;
-  const macro = macroView({ arcs: ringSpecs(totals, targets, hideCalories), totals, targets, hideCalories, proteinFloor: floor });
+  const macro = macroView({ arcs: ringSpecs(totals, targets, hideCalories), totals, targets, hideCalories, proteinFloor: floor, centerProtein: profile?.homeGaugeCenter === 'PROTEIN' });
   // Projeção "se seguir o plano": só no arco externo (energia, ou proteína sem calorias); o texto fica na folha
   const projected = pending ? addMacros(totals, pending) : null;
   if (projected && macro.arcs[0]) macro.arcs[0] = { ...macro.arcs[0], ghost: projected[macro.arcs[0].key as 'kcal' | 'protein'] };
@@ -82,7 +81,12 @@ export function GaugeCluster({ date, targets, totals, meals, hideCalories, movem
   const now = new Date();
   const waterNudge =
     glp1 && isToday && !!water.data && waterStatus({ totalMl: water.data.totalMl, goalMl: water.data.goalMl, hour: now.getHours(), minute: now.getMinutes() }) === 'nudge';
-  const strip = STRIP.filter((s) => (s.key === 'kcal' ? glp1 && !hideCalories : !(s.key === 'protein' && hideCalories)));
+  // Legenda: só o que a pessoa escolheu; a proteína sai se já está no centro
+  const chosen = profile?.homeLegend ?? STRIP.map((s) => s.key);
+  const proteinCenter = hideCalories || profile?.homeGaugeCenter === 'PROTEIN';
+  const strip = STRIP.filter((s) => chosen.includes(s.key) && !(s.key === 'protein' && proteinCenter));
+  // Calorias gastas (estimativa de movimento), à direita da legenda; só com a estimativa ligada e sem "esconder calorias"
+  const burned = chosen.includes('burned') && !hideCalories && movement?.estimateKcal ? Math.round(movement.estimateKcal) : null;
 
   return (
     <div className="gauge-cluster" data-sides={sides}>
@@ -128,7 +132,8 @@ export function GaugeCluster({ date, targets, totals, meals, hideCalories, movem
       </div>
 
       {/* Só os macros têm legenda: uma linha, separada por um fio */}
-      <div className="macro-strip" style={{ '--cols': strip.length } as CSSProperties}>
+      {(strip.length > 0 || burned !== null) && <div className="macro-strip" data-burned={burned !== null || undefined}>
+        <div className="macro-strip-group">
         {strip.map((s) => (
           <div key={s.key} className="macro-strip-item">
             <span className="macro-strip-head">
@@ -138,12 +143,24 @@ export function GaugeCluster({ date, targets, totals, meals, hideCalories, movem
             <span className="macro-strip-val num">
               {fmtInt(totals[s.key])}{' '}
               <span className="macro-strip-total">
-                / {fmtInt(s.key === 'protein' && floor ? floor : targets[s.key])}{s.key === 'kcal' ? '' : ' g'}
+                / {fmtInt(s.key === 'protein' && floor ? floor : targets[s.key])} g
               </span>
             </span>
           </div>
         ))}
-      </div>
+        </div>
+        {burned !== null && (
+          <div className="macro-strip-item macro-strip-burned">
+            <span className="macro-strip-head">
+              <span className="macro-strip-dot" style={{ background: 'var(--flame)' }} aria-hidden />
+              Gasto
+            </span>
+            <span className="macro-strip-val num">
+              ≈ {fmtInt(burned)} <span className="macro-strip-total">kcal</span>
+            </span>
+          </div>
+        )}
+      </div>}
 
       {compositionOpen && (
         <DayCompositionSheet

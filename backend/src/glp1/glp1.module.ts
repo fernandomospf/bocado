@@ -8,6 +8,7 @@ import { WellbeingService } from './wellbeing.service';
 @Module({
   controllers: [WellbeingController, Glp1Controller],
   providers: [WellbeingService, Glp1Service, WellbeingGuard, Glp1Guard, PrivateRouteExceptionFilter],
+  exports: [WellbeingService, Glp1Service],
 })
 export class Glp1Module implements NestModule {
   configure(consumer: MiddlewareConsumer) {

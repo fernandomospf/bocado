@@ -7,6 +7,7 @@ import { FastingService } from './fasting.service';
 @Module({
   controllers: [FastingController],
   providers: [FastingService, FastingGuard, PrivateRouteExceptionFilter],
+  exports: [FastingService],
 })
 export class FastingModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

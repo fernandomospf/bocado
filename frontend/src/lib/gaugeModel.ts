@@ -64,9 +64,11 @@ export interface MacroInput {
   hideCalories: boolean;
   /** Modo GLP-1: o texto central passa a ser a proteína contra o piso (a energia continua no arco externo). */
   proteinFloor?: number | null;
+  /** Preferência "Centro do medidor = Proteína" (sem precisar do modo GLP-1; usa a meta de proteína se não houver piso). */
+  centerProtein?: boolean;
 }
 
-export function macroView({ arcs, totals, targets, hideCalories, proteinFloor }: MacroInput): GaugeView {
+export function macroView({ arcs, totals, targets, hideCalories, proteinFloor, centerProtein }: MacroInput): GaugeView {
   const withOver: GaugeArc[] = arcs
     // Modo sem calorias: a Energia nem entra (o backend guarda tudo, a tela só não mostra)
     .filter((a) => !(hideCalories && a.key === 'kcal'))
@@ -78,7 +80,7 @@ export function macroView({ arcs, totals, targets, hideCalories, proteinFloor }:
     .map((a) => `${a.label}: ${pct(a.value, a.target)}% da meta${a.overLabel ? `, ${a.overLabel}` : ''}`)
     .join('; ');
 
-  const proteinFirst = hideCalories || (proteinFloor ?? 0) > 0;
+  const proteinFirst = hideCalories || (centerProtein ?? (proteinFloor ?? 0) > 0);
   if (proteinFirst) {
     const goal = proteinFloor && proteinFloor > 0 ? proteinFloor : targets.protein;
     const left = Math.round(goal - totals.protein);

@@ -7,6 +7,7 @@ import {
   IsBoolean,
   IsDivisibleBy,
   IsEnum,
+  IsIn,
   IsInt,
   IsNumber,
   IsOptional,
@@ -136,6 +137,19 @@ export class PreferencesDto {
   @Min(0, { each: true, message: 'Dia de descanso inválido' })
   @Max(6, { each: true, message: 'Dia de descanso inválido' })
   movementRestDays?: number[];
+
+  /** Centro do medidor da Hoje: energia ou proteína. */
+  @ValidateIf((o: PreferencesDto) => o.homeGaugeCenter !== undefined)
+  @IsIn(['KCAL', 'PROTEIN'], { message: 'Escolha o que fica no centro do medidor' })
+  homeGaugeCenter?: 'KCAL' | 'PROTEIN';
+
+  /** Itens da legenda da Hoje (sem repetidos; [] esconde a legenda). */
+  @ValidateIf((o: PreferencesDto) => o.homeLegend !== undefined)
+  @IsArray({ message: 'Escolha os itens da legenda' })
+  @ArrayMaxSize(4)
+  @ArrayUnique({ message: 'Item da legenda repetido' })
+  @IsIn(['protein', 'carbs', 'fat', 'burned'], { each: true, message: 'Item da legenda inválido' })
+  homeLegend?: string[];
 
   /** Registro de suplementos e medicações (null não vale). Menores de 18 anos não podem ligar. */
   @ValidateIf((o: PreferencesDto) => o.supplementsEnabled !== undefined)

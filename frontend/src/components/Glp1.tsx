@@ -154,18 +154,13 @@ export function LowIntakeNote({ active }: { active: boolean }) {
   );
 }
 
-/** Bloco do modo GLP-1 na Home de hoje: bem-estar e o aviso de segurança. */
+/** Modo GLP-1 na Home: a linha compacta "Como você está hoje?". O aviso de segurança é um card (HomeCards). */
 export function Glp1Home({ date }: { date: string }) {
   const { data: profile } = useProfile();
-  const today = todayISO();
-  const { data: summary } = useSWR<{ lowIntake: boolean }>(profile?.glp1Mode && date === today ? `/glp1/summary?today=${today}` : null, {
-    revalidateOnFocus: false,
-  });
   if (!profile?.glp1Mode) return null;
   return (
     <>
       <WellbeingLine date={date} />
-      {date === today && <LowIntakeNote active={!!summary?.lowIntake} />}
     </>
   );
 }

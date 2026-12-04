@@ -7,7 +7,7 @@ import { SupplementsService } from './supplements.service';
 @Module({
   controllers: [SupplementsController],
   providers: [SupplementsService, SupplementsGuard, SupplementsExceptionFilter],
-  exports: [SupplementsGuard],
+  exports: [SupplementsGuard, SupplementsService],
 })
 export class SupplementsModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

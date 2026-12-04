@@ -169,7 +169,7 @@ describe('acesso e ativação', () => {
     const patch = await minor.req.patch(`${BASE}/api/profile/preferences`, { data: { supplementsEnabled: true } });
     assert.equal(patch.status(), 403);
 
-    const { ctx, page } = await open('minor', VIEWPORTS[1], 'light', '/profile');
+    const { ctx, page } = await open('minor', VIEWPORTS[1], 'light', '/profile/suplementos');
     await page.waitForSelector('text=Preferências');
     assert.equal(await page.locator('#suplementos').count(), 0, 'seção oculta para menores');
     await page.goto(`${BASE}/supplements`);
@@ -179,7 +179,7 @@ describe('acesso e ativação', () => {
 
   it('ativação: desligado por padrão; ao ligar abre a folha com o texto fixo e a privacidade; "Ativar" liga e mostra Gerenciar e os nomes', async () => {
     await session('off');
-    const { ctx, page } = await open('off', VIEWPORTS[1], 'light', '/profile');
+    const { ctx, page } = await open('off', VIEWPORTS[1], 'light', '/profile/suplementos');
     const sw = page.getByRole('switch', { name: 'Ativar registro de suplementos e medicações' });
     await sw.waitFor();
     assert.equal(await sw.isChecked(), false);
@@ -469,7 +469,7 @@ describe('Hoje', () => {
 describe('menu "+" e Sidebar', () => {
   it('o "+" ganha "Suplementos" (só com o módulo ativo e item cadastrado); a folha lista os itens de hoje com o botão de registro', async () => {
     for (const vp of VIEWPORTS.slice(0, 3)) {
-      const { ctx, page } = await open('main', vp, 'light', '/profile');
+      const { ctx, page } = await open('main', vp, 'light', '/profile/suplementos');
       await page.waitForSelector('text=Preferências');
       await page.getByRole('button', { name: 'Adicionar' }).click();
       const item = page.getByRole('menuitem', { name: /Suplementos/ });
@@ -503,7 +503,7 @@ describe('gráfico de peso', () => {
   for (const vp of VIEWPORTS.slice(0, 3)) {
     for (const scheme of ['light', 'dark']) {
       it(`${vp.width}x${vp.height} ${scheme}: traços de dose na faixa abaixo do gráfico, legenda "Doses", tocar mostra o nome e a data`, async () => {
-        const { ctx, page } = await open('main', vp, scheme, '/profile');
+        const { ctx, page } = await open('main', vp, scheme, '/profile/suplementos');
         const chart = page.locator('.weight-chart');
         await chart.waitFor({ timeout: 30000 });
         // A <line> vertical tem largura 0 (o Playwright a trata como invisível): basta estar no DOM
@@ -534,7 +534,7 @@ describe('gráfico de peso', () => {
     const { req } = await session('main');
     await json(await req.patch(`${BASE}/api/profile/preferences`, { data: { supplementsMaskNamesOnHome: true } }));
     try {
-      const { ctx, page } = await open('main', VIEWPORTS[1], 'light', '/profile');
+      const { ctx, page } = await open('main', VIEWPORTS[1], 'light', '/profile/suplementos');
       // A <line> vertical tem largura 0 (o Playwright a trata como invisível): basta estar no DOM
         await page.waitForSelector('.weight-chart-marker', { state: 'attached' });
       await press(page.locator('.weight-chart-marker-hit').first());
@@ -550,7 +550,7 @@ describe('gráfico de peso', () => {
 
 describe('exportação e calendário', () => {
   it('exportação: a opção de suplementos começa desligada; ligada, baixa o CSV com o nome real e a dose da época', async () => {
-    const { ctx, page } = await open('main', VIEWPORTS[1], 'light', '/profile');
+    const { ctx, page } = await open('main', VIEWPORTS[1], 'light', '/profile/suplementos');
     const sw = page.getByRole('switch', { name: 'Incluir suplementos e medicações (dado sensível)' });
     await sw.waitFor();
     assert.equal(await sw.isChecked(), false);
@@ -567,14 +567,14 @@ describe('exportação e calendário', () => {
     await ctx.close();
 
     // Outra visita: a opção volta desligada (nunca lembrada)
-    const again = await open('main', VIEWPORTS[1], 'light', '/profile');
+    const again = await open('main', VIEWPORTS[1], 'light', '/profile/suplementos');
     const sw2 = again.page.getByRole('switch', { name: 'Incluir suplementos e medicações (dado sensível)' });
     await sw2.waitFor();
     assert.equal(await sw2.isChecked(), false);
     await again.ctx.close();
 
     // Módulo desligado: a opção nem existe
-    const off = await open('off', VIEWPORTS[1], 'light', '/profile');
+    const off = await open('off', VIEWPORTS[1], 'light', '/profile/suplementos');
     await off.page.waitForSelector('text=Exportar dados');
     assert.equal(await off.page.getByText('Incluir suplementos e medicações').count(), 0);
     await off.ctx.close();
