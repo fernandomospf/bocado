@@ -368,7 +368,7 @@ describe('Etapas 3 e 4: modo GLP-1 e jejum', () => {
       await page.getByText('Como você está hoje?').waitFor();
       await page.getByText(/Janela de jejum · 11h\d\d de 16h/).waitFor();
       await page.getByText('Sua ingestão tem ficado bem baixa nos últimos dias. Vale conversar com seu médico ou nutricionista.').waitFor();
-      assert.equal(await page.getByText('Proteína · piso').count() > 0, true, 'piso na linha de macros');
+      assert.equal(await page.getByTitle('Piso de proteína').count() > 0, true, 'piso na linha de macros');
     });
   });
 

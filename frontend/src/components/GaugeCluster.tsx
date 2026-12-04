@@ -135,10 +135,10 @@ export function GaugeCluster({ date, targets, totals, meals, hideCalories, movem
       {(strip.length > 0 || burned !== null) && <div className="macro-strip" data-burned={burned !== null || undefined}>
         <div className="macro-strip-group">
         {strip.map((s) => (
-          <div key={s.key} className="macro-strip-item">
+          <div key={s.key} className="macro-strip-item" title={s.key === 'protein' && glp1 ? 'Piso de proteína' : undefined}>
             <span className="macro-strip-head">
               <span className="macro-strip-dot" style={{ background: s.color }} aria-hidden />
-              {s.key === 'protein' && glp1 ? 'Proteína · piso' : s.label}
+              {s.label}
             </span>
             <span className="macro-strip-val num">
               {fmtInt(totals[s.key])}{' '}
