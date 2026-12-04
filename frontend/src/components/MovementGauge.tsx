@@ -18,6 +18,8 @@ interface MovementGaugeProps {
   movement: DayMovement;
   hideCalories: boolean;
   isToday: boolean;
+  /** A legenda já mostra o gasto: o medidor não repete as kcal. */
+  hideKcal?: boolean;
   onOpen: () => void;
 }
 
@@ -26,10 +28,10 @@ interface MovementGaugeProps {
  * ~1,4 s com uma chama pequena viajando na ponta; ao bater a meta do dia: brilho curto, chama acesa, aviso e vibração
  * uma vez por dia. Com movimento reduzido, nada viaja nem tremula: o arco só muda de valor e a chama acesa fica parada.
  */
-export function MovementGauge({ date, movement, hideCalories, isToday, onOpen }: MovementGaugeProps) {
+export function MovementGauge({ date, movement, hideCalories, isToday, hideKcal, onOpen }: MovementGaugeProps) {
   const gid = useId().replace(/:/g, '');
   const toast = useToast();
-  const view = movementView({ ...movement, hideCalories, isToday });
+  const view = movementView({ ...movement, estimateKcal: hideKcal ? null : movement.estimateKcal, hideCalories, isToday });
   // Acesa só com a meta do DIA batida (o mesmo que `movement.reached`)
   const { state, heat } = flameState(movement.minutes, movement.goalMin, movement.restDay);
   const lit = state === 'lit';

@@ -123,7 +123,7 @@ export function GaugeCluster({ date, targets, totals, meals, hideCalories, movem
         {moveOn && (
           <div className="gauge-cell gauge-cell-move gauge-cell-side">
             {profile?.movementEnabled && movement ? (
-              <MovementGauge date={date} movement={movement} hideCalories={hideCalories} isToday={isToday} onOpen={() => openMovement(date)} />
+              <MovementGauge date={date} movement={movement} hideCalories={hideCalories} isToday={isToday} hideKcal={burned !== null} onOpen={() => openMovement(date)} />
             ) : (
               <SideFallback label="Movimento" failed={false} />
             )}
