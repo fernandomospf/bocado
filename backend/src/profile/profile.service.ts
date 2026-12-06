@@ -5,7 +5,7 @@ import { formatDay, parseDay } from '../common/dates';
 import { PrismaService } from '../prisma/prisma.service';
 import { BodyDataDto, PreferencesDto, SaveProfileDto, TargetsDto } from './dto/profile.dto';
 import { effectiveProteinFloor, suggestProteinFloor } from './glp1';
-import { ageFrom, BodyData, suggestTargets, Targets } from './nutrition';
+import { ageFrom, BodyData, macroAnchor, rebalanceMacros, suggestTargets, Targets } from './nutrition';
 import { summarizeTrend } from '../weight/weight.math';
 
 @Injectable()
@@ -37,8 +37,8 @@ export class ProfileService {
   async save(userId: string, dto: SaveProfileDto) {
     const { targets: manual, ...body } = dto;
     const data = this.toBodyData(body);
-    const suggestion = suggestTargets(data);
     const existing = await this.prisma.profile.findUnique({ where: { userId } });
+    const suggestion = suggestTargets({ ...data, proteinPerKg: existing?.proteinPerKg });
 
     let targets: Targets = suggestion;
     let customTargets = false;
@@ -126,9 +126,27 @@ export class ProfileService {
     if (dto.workoutAddToGoal === true && !estimate) {
       throw new BadRequestException('Ligue a estimativa de gasto dos treinos antes de somar à meta');
     }
+    // Proteína por kg: recalcula a meta de proteína. Metas padrão: a sugestão inteira; metas personalizadas: só a
+    // proteína muda, as calorias ficam e os carboidratos/gorduras se rebalanceiam
+    let proteinPatch = {};
+    if (dto.proteinPerKg !== undefined && dto.proteinPerKg !== existing.proteinPerKg) {
+      const s = suggestTargets({ ...existing, proteinPerKg: dto.proteinPerKg });
+      const t: Targets = existing.customTargets
+        ? { kcal: existing.kcalTarget, ...rebalanceMacros(existing.kcalTarget, { protein: s.protein, fatShare: macroAnchor(fromProfile(existing)).fatShare }) }
+        : s;
+      proteinPatch = {
+        kcalTarget: t.kcal,
+        proteinTarget: t.protein,
+        carbsTarget: t.carbs,
+        fatTarget: t.fat,
+        customTargets: existing.customTargets ? !sameTargets(t, s) : false,
+      };
+    }
     const profile = await this.prisma.profile.update({
       where: { userId },
       data: {
+        ...proteinPatch,
+        ...(dto.proteinPerKg !== undefined ? { proteinPerKg: dto.proteinPerKg } : {}),
         ...(dto.workoutEstimateEnabled !== undefined || dto.workoutAddToGoal !== undefined
           ? { workoutEstimateEnabled: estimate, workoutAddToGoal: addToGoal }
           : {}),
@@ -208,6 +226,7 @@ export class ProfileService {
       movementEnabled: p.movementEnabled,
       movementDailyGoalMin: p.movementDailyGoalMin,
       movementRestDays: p.movementRestDays,
+      proteinPerKg: p.proteinPerKg,
       homeGaugeCenter: p.homeGaugeCenter,
       homeLegend: p.homeLegend,
       supplementsEnabled: p.supplementsEnabled,

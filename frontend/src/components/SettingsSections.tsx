@@ -127,6 +127,50 @@ function usePrefUpdater(profile: Profile) {
   };
 }
 
+const PROTEIN_MIN = 0.8;
+const PROTEIN_MAX = 3;
+const PROTEIN_DEFAULT = 1.6;
+const dec1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Proteína por kg de peso: muda a meta de proteína (e rebalanceia os carboidratos, mantendo as calorias). */
+function ProteinPerKgCard({ profile, update }: { profile: Profile; update: ReturnType<typeof usePrefUpdater> }) {
+  const { mutate: globalMutate } = useSWRConfig();
+  const [busy, setBusy] = useState(false);
+  const value = profile.proteinPerKg;
+  const set = async (next: number) => {
+    const v = Math.min(PROTEIN_MAX, Math.max(PROTEIN_MIN, Math.round(next * 10) / 10));
+    if (v === value || busy) return;
+    setBusy(true);
+    await update({ proteinPerKg: v }, () => globalMutate((key) => typeof key === 'string' && (key.startsWith('/days') || key.startsWith('/home'))));
+    setBusy(false);
+  };
+  return (
+    <div className="screen-group">
+      <h2 className="section-title">Proteína por kg</h2>
+      <section className="card glass stack">
+        <div className="spread" style={{ alignItems: 'center', gap: 12 }}>
+          <button type="button" className="btn btn-glass" aria-label="Diminuir 0,1 g por kg" disabled={busy || value <= PROTEIN_MIN} onClick={() => void set(value - 0.1)}>
+            −
+          </button>
+          <div style={{ textAlign: 'center' }} role="status" aria-live="polite">
+            <div className="headline num">{dec1.format(value)} g/kg</div>
+            <div className="caption">≈ {fmtInt(profile.targets.protein)} g por dia</div>
+          </div>
+          <button type="button" className="btn btn-glass" aria-label="Aumentar 0,1 g por kg" disabled={busy || value >= PROTEIN_MAX} onClick={() => void set(value + 0.1)}>
+            +
+          </button>
+        </div>
+        <p className="caption">
+          O padrão é {dec1.format(PROTEIN_DEFAULT)} g por kg. Para ganhar massa muscular, costuma-se usar de 1,6 a 2,2 g por kg. Mudar aqui recalcula a meta de proteína e ajusta os carboidratos, sem mexer nas calorias.
+        </p>
+        <button type="button" className="btn btn-glass" disabled={busy || value === PROTEIN_DEFAULT} onClick={() => void set(PROTEIN_DEFAULT)}>
+          Voltar ao padrão ({dec1.format(PROTEIN_DEFAULT)})
+        </button>
+      </section>
+    </div>
+  );
+}
+
 /** Metas e plano: metas diárias, seus dados, foco (sem calorias), semana, jejum e meta adaptativa. */
 function GoalsSection({ profile }: { profile: Profile }) {
   const { mutate: globalMutate } = useSWRConfig();
@@ -187,6 +231,8 @@ function GoalsSection({ profile }: { profile: Profile }) {
           </section>
         </div>
       )}
+
+      <ProteinPerKgCard profile={profile} update={update} />
 
       <div className="screen-group">
         <h2 className="section-title">Seus dados</h2>

@@ -7,6 +7,8 @@ export interface BodyData {
   weightKg: number;
   activityLevel: ActivityLevel;
   goal: GoalType;
+  /** Proteína por kg de peso (padrão 1,6; a pessoa pode mudar nas preferências). */
+  proteinPerKg?: number;
 }
 
 export interface Targets {
@@ -38,11 +40,10 @@ export const GOAL_KCAL_FACTOR: Record<GoalType, number> = {
   GAIN: 1.1, // superávit de ~10%
 };
 
-const PROTEIN_G_PER_KG: Record<GoalType, number> = {
-  LOSE: 2.0, // preserva massa magra no déficit
-  MAINTAIN: 1.6,
-  GAIN: 1.8,
-};
+/** Base de proteína por kg, igual para todos os objetivos; cada pessoa pode ajustar (0,8 a 3,0). */
+export const DEFAULT_PROTEIN_PER_KG = 1.6;
+export const PROTEIN_PER_KG_MIN = 0.8;
+export const PROTEIN_PER_KG_MAX = 3.0;
 
 export function ageFrom(birthDate: Date, now = new Date()): number {
   let age = now.getUTCFullYear() - birthDate.getUTCFullYear();
@@ -55,7 +56,7 @@ export function ageFrom(birthDate: Date, now = new Date()): number {
 
 /**
  * Mifflin-St Jeor para TMB, multiplicado pelo fator de atividade (GET).
- * Proteína por kg; com IMC acima de 30 usa o peso de referência (IMC 25)
+ * Proteína por kg (padrão 1,6, ajustável); com IMC acima de 30 usa o peso de referência (IMC 25)
  * para não superestimar. Gordura em 25% das calorias (mín. 0,6 g/kg),
  * carboidratos completam o restante.
  */
@@ -73,7 +74,7 @@ export function suggestTargets(data: BodyData): Suggestion {
   kcal = Math.max(kcal, calorieFloor(data.sex));
   kcal = Math.round(kcal / 10) * 10;
 
-  const protein = Math.round(refWeight * PROTEIN_G_PER_KG[data.goal]);
+  const protein = Math.round(refWeight * (data.proteinPerKg ?? DEFAULT_PROTEIN_PER_KG));
   const fat = Math.round(Math.max((kcal * 0.25) / 9, refWeight * 0.6));
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
 

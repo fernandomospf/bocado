@@ -11,7 +11,7 @@ export interface SettingsSection {
 }
 
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
-  { slug: 'metas', title: 'Metas e plano', keywords: ['metas diárias', 'calorias', 'proteína', 'esconder calorias', 'meta adaptativa', 'semana começa', 'objetivo', 'altura', 'idade', 'atividade', 'jejum intermitente', 'janela de jejum'] },
+  { slug: 'metas', title: 'Metas e plano', keywords: ['metas diárias', 'calorias', 'proteína', 'proteína por kg', 'gramas por kg', 'ganhar massa', 'esconder calorias', 'meta adaptativa', 'semana começa', 'objetivo', 'altura', 'idade', 'atividade', 'jejum intermitente', 'janela de jejum'] },
   { slug: 'peso', title: 'Peso e meta de peso', keywords: ['registrar peso', 'meta de peso', 'tendência', 'importar histórico', 'app saúde', 'csv'] },
   { slug: 'agua', title: 'Água', keywords: ['contador de água', 'meta de água', 'garrafa', 'copo'] },
   { slug: 'movimento', title: 'Movimento e treino', keywords: ['meta de movimento', 'minutos por dia', 'dias de descanso', 'treino', 'estimar calorias do treino', 'somar à meta'] },

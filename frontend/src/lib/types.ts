@@ -62,6 +62,8 @@ export interface Profile extends BodyData {
   /** Dias de descanso: 0 = domingo … 6 = sábado. */
   movementRestDays: number[];
   /** Tela Hoje: o que fica no centro do medidor e quais itens aparecem na legenda. */
+  /** Proteína sugerida por kg de peso (0,8 a 3,0; padrão 1,6). */
+  proteinPerKg: number;
   homeGaugeCenter: 'KCAL' | 'PROTEIN';
   homeLegend: Array<'protein' | 'carbs' | 'fat' | 'burned'>;
   /** Registro de suplementos e medicações (dado sensível; desligado por padrão; indisponível a menores de 18 anos). */

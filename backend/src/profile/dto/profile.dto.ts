@@ -138,6 +138,13 @@ export class PreferencesDto {
   @Max(6, { each: true, message: 'Dia de descanso inválido' })
   movementRestDays?: number[];
 
+  /** Proteína por kg de peso (0,8 a 3,0, 1 casa). Recalcula a meta de proteína. */
+  @ValidateIf((o: PreferencesDto) => o.proteinPerKg !== undefined)
+  @IsNumber({ maxDecimalPlaces: 1 }, { message: 'Informe a proteína por kg com até 1 casa decimal' })
+  @Min(0.8, { message: 'A proteína por kg precisa ser de pelo menos 0,8' })
+  @Max(3, { message: 'A proteína por kg pode ser no máximo 3,0' })
+  proteinPerKg?: number;
+
   /** Centro do medidor da Hoje: energia ou proteína. */
   @ValidateIf((o: PreferencesDto) => o.homeGaugeCenter !== undefined)
   @IsIn(['KCAL', 'PROTEIN'], { message: 'Escolha o que fica no centro do medidor' })

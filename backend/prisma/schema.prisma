@@ -185,6 +185,8 @@ model Profile {
   /// Dias de descanso (0 = domingo … 6 = sábado): sem meta nesses dias
   movementRestDays       Int[]   @default([])
   /// Tela Hoje: o que o centro do medidor mostra ("KCAL" ou "PROTEIN") e quais itens aparecem na legenda
+  /// Proteína sugerida por kg de peso (0,8 a 3,0; padrão 1,6). A pessoa pode mudar em Metas e plano
+  proteinPerKg           Float   @default(1.6)
   homeGaugeCenter        String  @default("KCAL")
   homeLegend             String[] @default(["protein", "carbs", "fat", "burned"])
   /// Soma 50% do gasto estimado (líquido) à meta do dia. Só pode ficar ligada com a estimativa ligada
